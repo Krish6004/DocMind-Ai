@@ -6,6 +6,7 @@ services:
     plan: free
     buildCommand: "pip install --upgrade pip && pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt"
     startCommand: "uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /api/v1/health
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
@@ -17,9 +18,17 @@ services:
         value: "true"
       - key: CORS_ORIGINS
         value: "*"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: "none"
       - key: MONGODB_URI
         sync: false
+      - key: MONGODB_DB_NAME
+        value: docmind_ai
       - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
         generateValue: true
       - key: GEMINI_API_KEY
         sync: false

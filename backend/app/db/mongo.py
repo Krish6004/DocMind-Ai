@@ -38,11 +38,19 @@ class MongoManager:
         if self._client is None:
             if not self.settings.MONGODB_URI:
                 raise RuntimeError("MONGODB_URI is not configured in environment.")
-            self._client = MongoClient(
-                self.settings.MONGODB_URI,
-                serverSelectionTimeoutMS=5000,
-                connectTimeoutMS=5000,
-            )
+            uri = self.settings.MONGODB_URI
+            client_kwargs: dict[str, Any] = {
+                "serverSelectionTimeoutMS": 5000,
+                "connectTimeoutMS": 5000,
+            }
+            if uri.startswith("mongodb+srv://") or "tls=true" in uri.lower() or "ssl=true" in uri.lower():
+                try:
+                    import certifi
+
+                    client_kwargs["tlsCAFile"] = certifi.where()
+                except ImportError:
+                    pass
+            self._client = MongoClient(uri, **client_kwargs)
         return self._client
 
     @property
